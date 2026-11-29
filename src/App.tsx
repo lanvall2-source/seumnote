@@ -14,15 +14,20 @@ import { AdminWaitlistDrawer } from "@/components/AdminWaitlistDrawer";
 import { FirstTimeSeumBanner } from "@/components/FirstTimeSeumBanner";
 import { SeumGuideAndFaqModal } from "@/components/SeumGuideAndFaqModal";
 import { SnsShareModal } from "@/components/SnsShareModal";
+import { PaymentCheckoutModal } from "@/components/PaymentCheckoutModal";
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
   const handleOpenWaitlist = () => setWaitlistOpen(true);
   const handleCloseWaitlist = () => setWaitlistOpen(false);
+
+  const handleOpenCheckout = () => setCheckoutOpen(true);
+  const handleCloseCheckout = () => setCheckoutOpen(false);
 
   const handleOpenAdmin = () => setAdminOpen(true);
   const handleCloseAdmin = () => setAdminOpen(false);
@@ -72,7 +77,7 @@ export function App() {
         <FeaturesSection />
         <HowItWorks onOpenWaitlist={handleOpenWaitlist} />
         <ProductDemo />
-        <PricingSection onOpenWaitlist={handleOpenWaitlist} />
+        <PricingSection onOpenWaitlist={handleOpenWaitlist} onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
       </main>
 
@@ -87,6 +92,12 @@ export function App() {
       <WaitlistModal
         isOpen={waitlistOpen}
         onClose={handleCloseWaitlist}
+      />
+
+      {/* B2B 세금계산서 청구 & 결제 모달 */}
+      <PaymentCheckoutModal
+        isOpen={checkoutOpen}
+        onClose={handleCloseCheckout}
       />
 
       {/* 관리자 신청자 목록 확인 드로어 */}

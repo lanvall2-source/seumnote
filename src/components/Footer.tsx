@@ -116,17 +116,27 @@ export function Footer({
           </div>
         </div>
 
-        {/* 저작권 및 카피라이트 */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
-          <p>© {new Date().getFullYear()} 세움노트 (SeumNote). All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span className="hover:text-slate-600 cursor-pointer">이용약관</span>
+        {/* 법적 사업자 정보 및 카피라이트 */}
+        <div className="pt-6 flex flex-col sm:flex-row items-start justify-between gap-4 text-xs font-medium text-slate-500">
+          <div className="space-y-1 text-[11px] leading-relaxed">
+            <p>
+              <strong className="text-slate-800 font-bold">서비스 운영사: 트리니티 (Trinity)</strong> | 대표자: 김성우 | 사업자등록번호: 412-11-52425
+            </p>
+            <p>
+              사업장 소재지: 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라) | 업태/종목: 도매 및 소매업 / 전자상거래 소매업 | 문의: support@seumnote.kr
+            </p>
+            <p className="text-slate-400 text-[10px]">
+              © {new Date().getFullYear()} 트리니티 (SeumNote). All rights reserved. 국세청 홈택스 전자세금계산서 100% 정식 발행
+            </p>
+          </div>
+          <div className="flex items-center gap-4 shrink-0 text-slate-500">
+            <span className="hover:text-blue-600 cursor-pointer">이용약관</span>
             <span>&bull;</span>
-            <span className="hover:text-slate-600 cursor-pointer">개인정보처리방침</span>
+            <span className="hover:text-blue-600 cursor-pointer">개인정보처리방침</span>
             <span>&bull;</span>
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-1 hover:text-slate-600 cursor-pointer"
+              className="flex items-center gap-1 hover:text-slate-900 cursor-pointer font-bold text-slate-600"
             >
               <span>맨 위로</span>
               <ArrowUp className="w-3.5 h-3.5" />

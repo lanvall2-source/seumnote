@@ -4,9 +4,10 @@ import { PRICING_PLAN } from "@/lib/constants";
 
 interface PricingSectionProps {
   onOpenWaitlist: () => void;
+  onOpenCheckout?: () => void;
 }
 
-export function PricingSection({ onOpenWaitlist }: PricingSectionProps) {
+export function PricingSection({ onOpenWaitlist, onOpenCheckout }: PricingSectionProps) {
   return (
     <section id="pricing" className="py-20 sm:py-28 bg-white border-y border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -70,14 +71,24 @@ export function PricingSection({ onOpenWaitlist }: PricingSectionProps) {
             </div>
 
             {/* CTA 버튼 */}
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col sm:flex-row gap-3">
               <button
+                type="button"
                 onClick={onOpenWaitlist}
-                className="w-full py-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:bg-blue-800 text-white font-black text-base shadow-card hover:shadow-elevated transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-3.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span>14일 무료 체험 신청하기</span>
-                <ArrowRight className="w-5 h-5" />
+                <span>14일 무료 체험 신청</span>
               </button>
+              {onOpenCheckout && (
+                <button
+                  type="button"
+                  onClick={onOpenCheckout}
+                  className="flex-1 py-3.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:bg-blue-800 text-white font-black text-sm shadow-card hover:shadow-elevated transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>B2B 세금계산서 청구</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             {/* 투명한 안내 고지 (요청사항 100% 준수: 결제 미구현 허위구매 방지) */}
