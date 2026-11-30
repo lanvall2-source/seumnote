@@ -1,0 +1,17 @@
+{
+  "name": "세움노트 - 건축 인허가 보완 관리 및 직무고시 서식 SaaS",
+  "short_name": "세움노트",
+  "description": "건축사사무소 및 전기안전관리자를 위한 세움터 보완 관리, 법정 서류 제출 및 직무고시 통합 솔루션",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "ko-KR"
+}
