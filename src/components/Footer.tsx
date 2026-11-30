@@ -1,5 +1,5 @@
 import React from "react";
-import { FileCheck2, ShieldCheck, Mail, ArrowUp, Share2, HelpCircle } from "lucide-react";
+import { FileCheck2, ShieldCheck, Mail, ArrowUp, Share2, HelpCircle, ExternalLink } from "lucide-react";
 
 interface FooterProps {
   onOpenWaitlist: () => void;
@@ -44,7 +44,7 @@ export function Footer({
         </div>
 
         {/* 푸터 메인 정보 */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-slate-100">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 pb-12 border-b border-slate-100">
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white">
@@ -96,6 +96,47 @@ export function Footer({
                   </button>
                 </li>
               )}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+              건설 패밀리 솔루션
+            </h4>
+            <ul className="space-y-2 text-xs font-medium text-slate-500">
+              <li>
+                <a
+                  href="https://construction-manager-ochre.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+                >
+                  <span>현장노트 (공정표·감리일보)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://techplan-hazel.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+                >
+                  <span>테크플랜 (소방감리 완공검사)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://gongsu-note-326s.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+                >
+                  <span>공수노트 (노무·출역 간이정산)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
             </ul>
           </div>
 
