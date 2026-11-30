@@ -15,6 +15,7 @@ import { FirstTimeSeumBanner } from "@/components/FirstTimeSeumBanner";
 import { SeumGuideAndFaqModal } from "@/components/SeumGuideAndFaqModal";
 import { SnsShareModal } from "@/components/SnsShareModal";
 import { PaymentCheckoutModal } from "@/components/PaymentCheckoutModal";
+import { KnowledgeHubSection } from "@/components/KnowledgeHubSection";
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -79,6 +80,7 @@ export function App() {
         <ProductDemo />
         <PricingSection onOpenWaitlist={handleOpenWaitlist} onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
+        <KnowledgeHubSection onOpenWaitlist={handleOpenWaitlist} />
       </main>
 
       {/* 푸터 */}
