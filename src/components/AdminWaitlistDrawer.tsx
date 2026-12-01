@@ -113,7 +113,7 @@ export function AdminWaitlistDrawer({ isOpen, onClose }: AdminWaitlistDrawerProp
                 type="password"
                 required
                 autoFocus
-                placeholder="관리자 비밀번호 입력 (admin1234)"
+                placeholder="관리자 비밀번호 입력"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-hidden"
