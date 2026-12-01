@@ -47,15 +47,28 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
       return;
     }
 
-    // Vercel Serverless Function을 통한 Resend 자동 이메일 발송
+    // Vercel Serverless Function을 통한 Resend 이메일 발송 및 Grist CRM 자동 적재
     try {
-      await fetch("/api/send-waitlist-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(submissionData),
-      });
+      await Promise.allSettled([
+        fetch("/api/send-waitlist-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(submissionData),
+        }),
+        fetch("/api/grist-crm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "record_lead",
+            source: "waitlist",
+            id: result.submission?.id,
+            ...submissionData,
+            createdAt: result.submission?.createdAt,
+          }),
+        }),
+      ]);
     } catch (err) {
-      console.warn("이메일 발송 요청 중 오류(클라이언트 저장은 완료됨):", err);
+      console.warn("서버 전송 요청 중 오류(클라이언트 저장은 완료됨):", err);
     } finally {
       setIsSubmitting(false);
       setIsSuccess(true);

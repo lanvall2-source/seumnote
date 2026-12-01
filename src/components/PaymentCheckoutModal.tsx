@@ -123,7 +123,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     }
     setIsProcessing(true);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       setIsProcessing(false);
       const details = {
         paymentType: "tax_invoice",
@@ -141,6 +141,27 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
         account: "카카오뱅크 3333-17-1196633 김성우(트리니티)",
         appliedAt: new Date().toISOString(),
       };
+      try {
+        await fetch("/api/grist-crm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "record_lead",
+            source: "tax_invoice",
+            id: details.invoiceNo,
+            companyName: details.companyName,
+            managerName: details.ceoName,
+            email: details.taxEmail,
+            bizNumber: details.bizNumber,
+            plan: `${details.plan} (${billingCycle})`,
+            amount: details.amount,
+            status: "세금계산서발행대기",
+            createdAt: details.appliedAt,
+          }),
+        });
+      } catch {
+        // non-blocking CRM log
+      }
       setCompletedDetails(details);
       setIsCompleted(true);
       if (onSuccess) onSuccess("tax_invoice", details);

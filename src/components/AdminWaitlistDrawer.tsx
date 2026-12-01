@@ -13,10 +13,40 @@ export function AdminWaitlistDrawer({ isOpen, onClose }: AdminWaitlistDrawerProp
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState(false);
   const [submissions, setSubmissions] = useState<WaitlistSubmission[]>([]);
+  const [crmSynced, setCrmSynced] = useState(false);
+
+  const loadCombinedSubmissions = async (pwd: string) => {
+    const localList = loadWaitlist();
+    setSubmissions(localList);
+    try {
+      const res = await fetch("/api/grist-crm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "list_leads", adminPassword: pwd }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCrmSynced(!data.simulated);
+        if (Array.isArray(data.leads) && data.leads.length > 0) {
+          const seen = new Set(localList.map((item) => item.id));
+          const merged = [...localList];
+          for (const lead of data.leads) {
+            if (!seen.has(lead.id)) {
+              merged.push(lead);
+              seen.add(lead.id);
+            }
+          }
+          setSubmissions(merged);
+        }
+      }
+    } catch {
+      setCrmSynced(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen && isAuthenticated) {
-      setSubmissions(loadWaitlist());
+      void loadCombinedSubmissions(password);
     }
   }, [isOpen, isAuthenticated]);
 
@@ -28,7 +58,7 @@ export function AdminWaitlistDrawer({ isOpen, onClose }: AdminWaitlistDrawerProp
     if (password === "seumnote2026" || password === "docflow2026" || password === "admin1234") {
       setIsAuthenticated(true);
       setAuthError(false);
-      setSubmissions(loadWaitlist());
+      void loadCombinedSubmissions(password);
     } else {
       setAuthError(true);
     }
@@ -43,7 +73,7 @@ export function AdminWaitlistDrawer({ isOpen, onClose }: AdminWaitlistDrawerProp
   };
 
   const handleRefresh = () => {
-    setSubmissions(loadWaitlist());
+    void loadCombinedSubmissions(password);
   };
 
   return (
@@ -101,9 +131,14 @@ export function AdminWaitlistDrawer({ isOpen, onClose }: AdminWaitlistDrawerProp
           <div className="flex flex-col flex-1 overflow-hidden">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
               <div>
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
-                  관리자 모드 활성화
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                    관리자 모드 활성화
+                  </span>
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${crmSynced ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"}`}>
+                    {crmSynced ? "Grist CRM 연동됨" : "로컬 저장소 모드"}
+                  </span>
+                </div>
                 <h3 className="text-xl font-black text-slate-900 mt-1">
                   무료 체험 사전 신청자 목록 ({submissions.length}건)
                 </h3>
