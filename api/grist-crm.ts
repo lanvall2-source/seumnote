@@ -1,9 +1,10 @@
 // Vercel Serverless Function: 세움노트 B2B 도입 신청(Waitlist) 및 세금계산서 청구 건 Grist CRM 자동 적재
 // 환경변수 GRIST_API_KEY 및 GRIST_CRM_DOC_ID(또는 GRIST_DOC_ID)가 설정되면 실제 Grist 문서에 기록됩니다.
 
-const LEADS_TABLE_ID = "SeumNote_Leads";
+const LEADS_TABLE_ID = "Trinity_CRM_Leads";
 const LEADS_TABLE_COLUMNS = [
   { id: "leadId", type: "Text", label: "신청 ID" },
+  { id: "service", type: "Text", label: "서비스명" },
   { id: "source", type: "Text", label: "유입 경로" },
   { id: "companyName", type: "Text", label: "업체명" },
   { id: "managerName", type: "Text", label: "담당자/대표자" },
@@ -66,6 +67,7 @@ async function ensureLeadsTable(baseUrl: string, apiKey: string, docId: string) 
 export function buildLeadRecordFields(payload: Record<string, any> = {}) {
   return {
     leadId: String(payload.id || `SN-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+    service: String(payload.service || "세움노트"),
     source: String(payload.source || "waitlist"),
     companyName: String(payload.companyName || "").trim(),
     managerName: String(payload.managerName || "").trim(),
