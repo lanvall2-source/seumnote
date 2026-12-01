@@ -1,16 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BookOpen,
   CheckCircle2,
   HelpCircle,
-  Clock,
-  Tag,
-  ArrowRight,
-  ShieldCheck,
-  Building2,
-  Zap,
 } from "lucide-react";
-import { SEUM_SEO_ARTICLES, SeoArticle } from "@/data/seoArticles";
+import { SEUM_SEO_ARTICLES } from "@/data/seoArticles";
 
 interface KnowledgeHubSectionProps {
   onOpenWaitlist?: () => void;
@@ -19,35 +13,77 @@ interface KnowledgeHubSectionProps {
 export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
   onOpenWaitlist,
 }) => {
-  const [selectedArticleId, setSelectedArticleId] = useState<string>(SEUM_SEO_ARTICLES[0].id);
-  const [openArticleFaq, setOpenArticleFaq] = useState<number | null>(0);
+  const [selectedArticleId, setSelectedArticleId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const m = window.location.pathname.match(/^\/guide\/([^/]+)/);
+      if (m) {
+        const found = SEUM_SEO_ARTICLES.find((a) => a.slug === m[1] || a.id === m[1]);
+        if (found) return found.id;
+      }
+    }
+    return SEUM_SEO_ARTICLES[0].id;
+  });
 
   const currentArticle =
     SEUM_SEO_ARTICLES.find((a) => a.id === selectedArticleId) || SEUM_SEO_ARTICLES[0];
 
-  const jsonLdArticle = {
+  useEffect(() => {
+    const syncFromPath = () => {
+      const m = window.location.pathname.match(/^\/guide\/([^/]+)/);
+      if (m) {
+        const found = SEUM_SEO_ARTICLES.find((a) => a.slug === m[1] || a.id === m[1]);
+        if (found) setSelectedArticleId(found.id);
+      }
+    };
+    window.addEventListener("popstate", syncFromPath);
+    return () => window.removeEventListener("popstate", syncFromPath);
+  }, []);
+
+  const handleSelectArticle = (articleId: string) => {
+    setSelectedArticleId(articleId);
+    const art = SEUM_SEO_ARTICLES.find((a) => a.id === articleId);
+    if (art && typeof window !== "undefined") {
+      const nextUrl = `/guide/${art.slug}`;
+      if (window.location.pathname !== nextUrl) {
+        window.history.pushState(null, "", nextUrl);
+      }
+      document.title = `${art.title} | 세움노트 (SeumNote)`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute("content", art.summary);
+      const canon = document.querySelector('link[rel="canonical"]');
+      if (canon) canon.setAttribute("href", `https://seumnote.vercel.app${nextUrl}`);
+    }
+  };
+
+  // Emit JSON-LD structured data for ALL articles (maximizes search engine indexation)
+  const jsonLdCatalog = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": currentArticle.title,
-    "description": currentArticle.summary,
-    "datePublished": currentArticle.date,
-    "author": {
-      "@type": "Organization",
-      "name": currentArticle.author,
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "세움노트 (트리니티)",
-      "url": "https://seumnote.kr/",
-    },
+    "@graph": SEUM_SEO_ARTICLES.map((art) => ({
+      "@type": "Article",
+      "@id": `https://seumnote.vercel.app/guide/${art.slug}`,
+      headline: art.title,
+      description: art.summary,
+      datePublished: art.date,
+      keywords: art.tags.join(", "),
+      mainEntityOfPage: `https://seumnote.vercel.app/guide/${art.slug}`,
+      author: {
+        "@type": "Organization",
+        name: art.author,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "세움노트 (트리니티)",
+        url: "https://seumnote.vercel.app/",
+      },
+    })),
   };
 
   return (
-    <section className="py-20 bg-slate-50 border-t border-slate-200">
-      {/* 검색엔진 크롤러용 JSON-LD Schema */}
+    <section id="knowledge-hub" className="py-20 bg-slate-50 border-t border-slate-200">
+      {/* 검색엔진 크롤러용 전체 아티클 JSON-LD Schema */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdCatalog) }}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -61,19 +97,19 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
             건축사 &amp; 전기안전관리자를 위한 실무 매거진
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            세움터 보완 통보 유형별 대응 전략, 직무고시 법정 점검표 작성 요령 및 준공 체크리스트를 정기 제공합니다.
+            세움터 보완 통보 유형별 대응 전략, 용도변경·가설건축물 신고 및 준공 체크리스트를 정기 제공합니다.
           </p>
         </div>
 
         {/* 아티클 선택 카드 그리드 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {SEUM_SEO_ARTICLES.map((art) => {
             const isSelected = art.id === selectedArticleId;
             return (
               <button
                 key={art.id}
                 type="button"
-                onClick={() => setSelectedArticleId(art.id)}
+                onClick={() => handleSelectArticle(art.id)}
                 className={`p-5 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
                   isSelected
                     ? "bg-white border-blue-600 shadow-md ring-2 ring-blue-600/10"
@@ -101,7 +137,7 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
         </div>
 
         {/* 선택된 아티클 상세 본문 뷰 */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
+        <article className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
           <div>
             <div className="flex items-center gap-2 mb-2 text-xs">
               <span className="font-bold text-blue-600">{currentArticle.category}</span>
@@ -179,6 +215,28 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
               </button>
             )}
           </div>
+        </article>
+
+        {/* 검색봇용 비선택 아티클 전체 본문 시맨틱 노출 */}
+        <div className="sr-only" aria-hidden="true">
+          {SEUM_SEO_ARTICLES.filter((a) => a.id !== currentArticle.id).map((art) => (
+            <article key={art.id}>
+              <h3>{art.title}</h3>
+              <p>{art.summary}</p>
+              {art.content.map((sec, idx) => (
+                <section key={idx}>
+                  <h4>{sec.heading}</h4>
+                  <p>{sec.body}</p>
+                </section>
+              ))}
+              {art.faqs.map((faq, idx) => (
+                <div key={idx}>
+                  <strong>{faq.q}</strong>
+                  <p>{faq.a}</p>
+                </div>
+              ))}
+            </article>
+          ))}
         </div>
       </div>
     </section>

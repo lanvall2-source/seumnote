@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { RoiMetricsSection } from "@/components/RoiMetricsSection";
@@ -23,6 +23,30 @@ export function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+
+  // URL 경로(/features, /workflow, /pricing, /faq, /guide, /guide/:slug) 자동 스크롤 & SEO 메타 연동
+  useEffect(() => {
+    const path = window.location.pathname;
+    const sectionMap: Record<string, { id: string; title: string }> = {
+      "/features": { id: "features", title: "주요 기능 | 세움노트 (SeumNote)" },
+      "/workflow": { id: "workflow", title: "업무 프로세스 | 세움노트 (SeumNote)" },
+      "/pricing": { id: "pricing", title: "요금제 안내 | 세움노트 (SeumNote)" },
+      "/faq": { id: "faq", title: "자주 묻는 질문 | 세움노트 (SeumNote)" },
+      "/guide": { id: "knowledge-hub", title: "건축 인허가·세움터 실무 매거진 | 세움노트 (SeumNote)" },
+    };
+
+    if (path.startsWith("/guide")) {
+      const el = document.getElementById("knowledge-hub");
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
+      if (path === "/guide") {
+        document.title = sectionMap["/guide"].title;
+      }
+    } else if (sectionMap[path]) {
+      document.title = sectionMap[path].title;
+      const el = document.getElementById(sectionMap[path].id);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
+    }
+  }, []);
 
   const handleOpenWaitlist = () => setWaitlistOpen(true);
   const handleCloseWaitlist = () => setWaitlistOpen(false);
