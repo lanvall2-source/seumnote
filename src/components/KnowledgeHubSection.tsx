@@ -5,6 +5,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { SEUM_SEO_ARTICLES } from "@/data/seoArticles";
+import { trackPageView } from "@/lib/ga4";
 
 interface KnowledgeHubSectionProps {
   onOpenWaitlist?: () => void;
@@ -34,6 +35,7 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
         const found = SEUM_SEO_ARTICLES.find((a) => a.slug === m[1] || a.id === m[1]);
         if (found) setSelectedArticleId(found.id);
       }
+      trackPageView(window.location.pathname || "/");
     };
     window.addEventListener("popstate", syncFromPath);
     return () => window.removeEventListener("popstate", syncFromPath);
@@ -52,6 +54,7 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
       if (metaDesc) metaDesc.setAttribute("content", art.summary);
       const canon = document.querySelector('link[rel="canonical"]');
       if (canon) canon.setAttribute("href", `https://seumnote.vercel.app${nextUrl}`);
+      trackPageView(nextUrl);
     }
   };
 
