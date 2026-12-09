@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X, CheckCircle2, AlertCircle, Building2, User, Mail, Phone, Briefcase, ShieldCheck } from "lucide-react";
 import { INDUSTRY_OPTIONS } from "@/lib/constants";
 import { saveWaitlistSubmission } from "@/lib/storage";
+import { trackEvent } from "@/lib/ga4";
 import type { IndustryType } from "@/types";
 
 interface WaitlistModalProps {
@@ -71,6 +72,7 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
       console.warn("서버 전송 요청 중 오류(클라이언트 저장은 완료됨):", err);
     } finally {
       setIsSubmitting(false);
+      trackEvent("waitlist_submit", { source: "waitlist_modal" });
       setIsSuccess(true);
     }
   };

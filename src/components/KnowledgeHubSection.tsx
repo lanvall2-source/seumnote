@@ -5,7 +5,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { SEUM_SEO_ARTICLES } from "@/data/seoArticles";
-import { trackPageView } from "@/lib/ga4";
+import { trackEvent, trackPageView } from "@/lib/ga4";
 
 interface KnowledgeHubSectionProps {
   onOpenWaitlist?: () => void;
@@ -55,6 +55,7 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
       const canon = document.querySelector('link[rel="canonical"]');
       if (canon) canon.setAttribute("href", `https://seumnote.vercel.app${nextUrl}`);
       trackPageView(nextUrl);
+      trackEvent("guide_article_select", { slug: art.slug });
     }
   };
 

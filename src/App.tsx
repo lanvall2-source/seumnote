@@ -11,6 +11,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { FirstTimeSeumBanner } from "@/components/FirstTimeSeumBanner";
 import { KnowledgeHubSection } from "@/components/KnowledgeHubSection";
+import { trackEvent } from "@/lib/ga4";
 
 const WaitlistModal = lazy(() =>
   import("@/components/WaitlistModal").then((m) => ({ default: m.WaitlistModal }))
@@ -59,10 +60,16 @@ export function App() {
     }
   }, []);
 
-  const handleOpenWaitlist = () => setWaitlistOpen(true);
+  const handleOpenWaitlist = () => {
+    trackEvent("open_waitlist");
+    setWaitlistOpen(true);
+  };
   const handleCloseWaitlist = () => setWaitlistOpen(false);
 
-  const handleOpenCheckout = () => setCheckoutOpen(true);
+  const handleOpenCheckout = () => {
+    trackEvent("open_checkout");
+    setCheckoutOpen(true);
+  };
   const handleCloseCheckout = () => setCheckoutOpen(false);
 
   const handleOpenAdmin = () => setAdminOpen(true);
