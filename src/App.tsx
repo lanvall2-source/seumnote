@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { RoiMetricsSection } from "@/components/RoiMetricsSection";
@@ -9,13 +9,24 @@ import { ProductDemo } from "@/components/ProductDemo";
 import { PricingSection } from "@/components/PricingSection";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
-import { WaitlistModal } from "@/components/WaitlistModal";
-import { AdminWaitlistDrawer } from "@/components/AdminWaitlistDrawer";
 import { FirstTimeSeumBanner } from "@/components/FirstTimeSeumBanner";
-import { SeumGuideAndFaqModal } from "@/components/SeumGuideAndFaqModal";
-import { SnsShareModal } from "@/components/SnsShareModal";
-import { PaymentCheckoutModal } from "@/components/PaymentCheckoutModal";
 import { KnowledgeHubSection } from "@/components/KnowledgeHubSection";
+
+const WaitlistModal = lazy(() =>
+  import("@/components/WaitlistModal").then((m) => ({ default: m.WaitlistModal }))
+);
+const AdminWaitlistDrawer = lazy(() =>
+  import("@/components/AdminWaitlistDrawer").then((m) => ({ default: m.AdminWaitlistDrawer }))
+);
+const SeumGuideAndFaqModal = lazy(() =>
+  import("@/components/SeumGuideAndFaqModal").then((m) => ({ default: m.SeumGuideAndFaqModal }))
+);
+const SnsShareModal = lazy(() =>
+  import("@/components/SnsShareModal").then((m) => ({ default: m.SnsShareModal }))
+);
+const PaymentCheckoutModal = lazy(() =>
+  import("@/components/PaymentCheckoutModal").then((m) => ({ default: m.PaymentCheckoutModal }))
+);
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -115,36 +126,56 @@ export function App() {
       />
 
       {/* 14일 무료 체험 신청 모달 */}
-      <WaitlistModal
-        isOpen={waitlistOpen}
-        onClose={handleCloseWaitlist}
-      />
+      {waitlistOpen && (
+        <Suspense fallback={null}>
+          <WaitlistModal
+            isOpen={waitlistOpen}
+            onClose={handleCloseWaitlist}
+          />
+        </Suspense>
+      )}
 
       {/* B2B 세금계산서 청구 & 결제 모달 */}
-      <PaymentCheckoutModal
-        isOpen={checkoutOpen}
-        onClose={handleCloseCheckout}
-      />
+      {checkoutOpen && (
+        <Suspense fallback={null}>
+          <PaymentCheckoutModal
+            isOpen={checkoutOpen}
+            onClose={handleCloseCheckout}
+          />
+        </Suspense>
+      )}
 
       {/* 관리자 신청자 목록 확인 드로어 */}
-      <AdminWaitlistDrawer
-        isOpen={adminOpen}
-        onClose={handleCloseAdmin}
-      />
+      {adminOpen && (
+        <Suspense fallback={null}>
+          <AdminWaitlistDrawer
+            isOpen={adminOpen}
+            onClose={handleCloseAdmin}
+          />
+        </Suspense>
+      )}
 
       {/* 첫 방문자 가이드 & 인허가 실무 FAQ & 서류 규격 모달 */}
-      <SeumGuideAndFaqModal
-        isOpen={guideOpen}
-        onClose={handleCloseGuide}
-        onOpenWaitlist={handleOpenWaitlist}
-        onOpenShareModal={handleOpenShare}
-      />
+      {guideOpen && (
+        <Suspense fallback={null}>
+          <SeumGuideAndFaqModal
+            isOpen={guideOpen}
+            onClose={handleCloseGuide}
+            onOpenWaitlist={handleOpenWaitlist}
+            onOpenShareModal={handleOpenShare}
+          />
+        </Suspense>
+      )}
 
       {/* SNS 및 페이지 링크 공유 모달 */}
-      <SnsShareModal
-        isOpen={shareOpen}
-        onClose={handleCloseShare}
-      />
+      {shareOpen && (
+        <Suspense fallback={null}>
+          <SnsShareModal
+            isOpen={shareOpen}
+            onClose={handleCloseShare}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
