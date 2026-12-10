@@ -44,10 +44,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
 
-    <!-- Pretendard Web Font CDN (non-blocking) -->
+    <!-- Pretendard Static Subset CDN (non-blocking) -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
 
     <!-- JSON-LD Structured Data (SoftwareApplication, HowTo, FAQPage, Organization) -->
     <script type="application/ld+json">
@@ -200,7 +199,31 @@
     </script>
   </head>
   <body class="bg-[#F8FAFC] text-[#0F172A] antialiased font-sans selection:bg-blue-100 selection:text-blue-900 min-h-screen">
-    <div id="root"></div>
+    <div id="root">
+      <div class="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans">
+        <header class="sticky top-0 z-40 h-16 bg-white/95 border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
+          <span class="font-extrabold text-lg text-[#0F172A]">세움노트 <span class="text-xs font-semibold text-[#2563EB]">SeumNote</span></span>
+          <a href="#knowledge-hub" class="text-xs sm:text-sm font-semibold text-slate-600">실무 매거진</a>
+        </header>
+        <section class="relative pt-12 pb-20 sm:pt-20 sm:pb-28">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-bold mb-6">
+              <span>건축사사무소 · 설계업체 · 인테리어 전문 솔루션</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0F172A] tracking-tight leading-[1.18] max-w-4xl">
+              건축 인허가 보완사항, <br class="hidden sm:inline" />
+              <span class="text-[#2563EB] relative inline-block">이제 한곳에서 관리하세요.</span>
+            </h1>
+            <p class="mt-5 sm:mt-6 text-base sm:text-lg lg:text-xl text-slate-600 max-w-2xl font-medium leading-relaxed">
+              보완 요청부터 서류 제출, 검토, 완료 확인까지 프로젝트별로 관리합니다. 흩어진 카카오톡과 이메일 대신 세움터 제출까지 한 번에 정리하세요.
+            </p>
+            <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+              <a href="/pricing" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#2563EB] text-white font-bold text-base inline-flex items-center justify-center">무료 체험 시작</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
     <noscript>
       <main style="max-width:860px;margin:40px auto;padding:20px;font-family:sans-serif;line-height:1.7;color:#0f172a;">
         <h1>세움노트 (SeumNote) | 건축 인허가 보완 관리 및 세움터 서류 제출 SaaS</h1>
