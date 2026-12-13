@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/constants";
 import { PartnerSubmitModal } from "@/components/PartnerSubmitModal";
+import { trackEvent } from "@/lib/ga4";
 import type { PermitStage, ProjectDemoItem, SupplementCheckItem } from "@/types";
 
 export function ProductDemo() {
@@ -30,6 +31,11 @@ export function ProductDemo() {
   const [copied, setCopied] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
 
+  const handleTabSwitch = (tab: "projects" | "checklist" | "submit-link" | "pdf-result") => {
+    setActiveTab(tab);
+    trackEvent("demo_tab_switch", { tab });
+  };
+
   const filteredProjects = projects.filter((p) => {
     if (stageFilter === "all") return true;
     return p.stage === stageFilter;
@@ -39,6 +45,7 @@ export function ProductDemo() {
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(`https://seumnote.kr/submit/${selectedProject.id}`);
+    trackEvent("demo_copy_submit_link", { project_id: selectedProject.id });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -60,6 +67,7 @@ export function ProductDemo() {
   };
 
   const handlePrintPdf = () => {
+    trackEvent("demo_print_pdf", { project_id: selectedProject.id });
     const printWindow = window.open("", "_blank", "width=850,height=1100");
     if (!printWindow) {
       window.print();
@@ -209,7 +217,7 @@ export function ProductDemo() {
           {/* 상단 탭 네비게이션 */}
           <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] px-4 pt-3 flex flex-wrap gap-2">
             <button
-              onClick={() => setActiveTab("projects")}
+              onClick={() => handleTabSwitch("projects")}
               className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 border-t border-x transition-all cursor-pointer ${
                 activeTab === "projects"
                   ? "bg-white text-[#2563EB] border-slate-200 -mb-[1px] shadow-xs"
@@ -221,7 +229,7 @@ export function ProductDemo() {
             </button>
 
             <button
-              onClick={() => setActiveTab("checklist")}
+              onClick={() => handleTabSwitch("checklist")}
               className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 border-t border-x transition-all cursor-pointer ${
                 activeTab === "checklist"
                   ? "bg-white text-[#2563EB] border-slate-200 -mb-[1px] shadow-xs"
@@ -233,7 +241,7 @@ export function ProductDemo() {
             </button>
 
             <button
-              onClick={() => setActiveTab("submit-link")}
+              onClick={() => handleTabSwitch("submit-link")}
               className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 border-t border-x transition-all cursor-pointer ${
                 activeTab === "submit-link"
                   ? "bg-white text-[#2563EB] border-slate-200 -mb-[1px] shadow-xs"
@@ -245,7 +253,7 @@ export function ProductDemo() {
             </button>
 
             <button
-              onClick={() => setActiveTab("pdf-result")}
+              onClick={() => handleTabSwitch("pdf-result")}
               className={`px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-2 border-t border-x transition-all cursor-pointer ${
                 activeTab === "pdf-result"
                   ? "bg-white text-[#2563EB] border-slate-200 -mb-[1px] shadow-xs"

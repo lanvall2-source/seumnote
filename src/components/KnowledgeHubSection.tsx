@@ -1,11 +1,27 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   BookOpen,
   CheckCircle2,
   HelpCircle,
+  Copy,
+  Check,
+  FileSignature,
+  ArrowRight,
 } from "lucide-react";
 import { SEUM_SEO_ARTICLES } from "@/data/seoArticles";
 import { trackEvent, trackPageView } from "@/lib/ga4";
+
+type SeumTemplateId = "extension" | "client_notice" | "response_summary";
+
+const SEUM_TEMPLATE_TABS: Array<{
+  id: SeumTemplateId;
+  label: string;
+  badge: string;
+}> = [
+  { id: "extension", label: "보완기간 연장 신청 사유서", badge: "세움터 민원" },
+  { id: "client_notice", label: "건축주 보완서류 요청 안내", badge: "카톡·문자" },
+  { id: "response_summary", label: "보완 조치결과 회신 요약표", badge: "허가권자 회신" },
+];
 
 interface KnowledgeHubSectionProps {
   onOpenWaitlist?: () => void;
@@ -24,6 +40,83 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
     }
     return SEUM_SEO_ARTICLES[0].id;
   });
+
+  // 세움터 보완 실무 문구 1클릭 복사기 상태
+  const [activeTemplateId, setActiveTemplateId] = useState<SeumTemplateId>("extension");
+  const [projectNameInput, setProjectNameInput] = useState("강남구 역삼동 근린생활시설 신축공사");
+  const [dueDateInput, setDueDateInput] = useState("2026-12-24");
+  const [officeManagerInput, setOfficeManagerInput] = useState("한결건축사사무소 홍길동 소장");
+  const [includeSeumAttribution, setIncludeSeumAttribution] = useState(false);
+  const [templateCopied, setTemplateCopied] = useState(false);
+
+  const generatedTemplateText = useMemo(() => {
+    const project = projectNameInput.trim() || "[공사명/대지위치]";
+    const due = dueDateInput.trim() || "[보완 마감일]";
+    const manager = officeManagerInput.trim() || "[사무소/담당자명]";
+
+    if (activeTemplateId === "extension") {
+      return [
+        `[건축 인허가 보완기간 연장 신청 사유서]`,
+        ``,
+        `1. 건 명: ${project}`,
+        `2. 당초 보완기한: ${due}`,
+        `3. 연장 요청 사유:`,
+        `   - 허가관청 및 관계부서(소방·도로·구조 등) 보완요구 사항에 대한 설계 변경도면 수정 및 구조·설비 협력사 검토자료 취합에 추가 시일이 소요되고 있습니다.`,
+        `   - 건축주 협의 및 변경 도서 최종 날인·서류 정합성 검증을 완료하여 반려 없는 1회 일괄 보완 제출을 진행하고자 보완기간 연장을 신청합니다.`,
+        `4. 제출 예정자: ${manager}`,
+        ``,
+        `위 사유로 인하여 보완 제출 기한 연장을 요청드리오니 검토 후 승인하여 주시기 바랍니다.`,
+      ].join("\n");
+    }
+
+    if (activeTemplateId === "client_notice") {
+      const lines = [
+        `[${project} 인허가 보완서류 확인 및 회신 요청]`,
+        ``,
+        `안녕하세요, 건축주님. 설계 진행 중인 ${manager}입니다.`,
+        `허가관청으로부터 1차 보완요구 사항이 접수되어 안내드립니다.`,
+        ``,
+        `■ 보완 제출 마감일: ${due}까지 (관청 접수 기준)`,
+        `■ 건축주 측 준비·확인 요청 서류:`,
+        `  1) 변경사항 반영 인감 날인 / 위임 서류 확인`,
+        `  2) 현장·대지 관련 추가 증빙 서류 회신`,
+        ``,
+        `원활한 기한 내 제출과 재보완 방지를 위해 ${due} 2일 전까지 서류 전달 부탁드립니다.`,
+        `변경 도면 및 세부 보완 목록은 정리되는 대로 바로 다시 공유드리겠습니다.`,
+      ];
+      if (includeSeumAttribution) {
+        lines.push(`※ 인허가 보완 추적·제출 관리: 세움노트 (https://seumnote.vercel.app/guide)`);
+      }
+      return lines.join("\n");
+    }
+
+    return [
+      `[${project} 보완요구사항 조치결과 회신 요약]`,
+      `• 제출기한: ${due} | 작성: ${manager}`,
+      ``,
+      `1) [배치/법규 보완] 대지안의 공지·주차구획 치수 재검토 및 배치도 수정 반영 완료`,
+      `2) [피난/방화 보완] 계단실·방화구획 도면 및 마감재료 표기 보완 (관련 도서 첨부)`,
+      `3) [관계부서/기타] 설비·구조 확인서류 최신본 스캔 및 세움터 일괄 업로드 완료`,
+      ``,
+      `상기 보완요구 항목 전체에 대해 도서 반영 및 증빙 첨부를 완료하여 회신드립니다.`,
+    ].join("\n");
+  }, [activeTemplateId, projectNameInput, dueDateInput, officeManagerInput, includeSeumAttribution]);
+
+  const handleCopyTemplate = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedTemplateText);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = generatedTemplateText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    trackEvent("copy_seumter_template", { template_id: activeTemplateId });
+    setTemplateCopied(true);
+    setTimeout(() => setTemplateCopied(false), 2500);
+  };
 
   const currentArticle =
     SEUM_SEO_ARTICLES.find((a) => a.id === selectedArticleId) || SEUM_SEO_ARTICLES[0];
@@ -103,6 +196,138 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             세움터 보완 통보 유형별 대응 전략, 용도변경·가설건축물 신고 및 준공 체크리스트를 정기 제공합니다.
           </p>
+        </div>
+
+        {/* 세움터 보완 실무 문구 1클릭 복사기 (무료 실무 도구) */}
+        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-blue-200/80 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[11px] font-bold border border-blue-200">
+                <FileSignature className="size-3.5" />
+                <span>무료 실무 도구 · 로그인 불필요</span>
+              </span>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-1.5">
+                세움터 보완 실무 문구 1클릭 생성·복사기
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                현장명과 마감일만 입력하면 관청 연장 신청 사유서와 건축주 안내 문구를 바로 복사해 쓸 수 있습니다.
+              </p>
+            </div>
+            {onOpenWaitlist && (
+              <button
+                type="button"
+                onClick={() => {
+                  trackEvent("guide_template_waitlist_cta", { template_id: activeTemplateId });
+                  onOpenWaitlist();
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow-subtle transition-all cursor-pointer shrink-0"
+              >
+                <span>보완 체크리스트 14일 무료 세팅 신청</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* 템플릿 유형 탭 */}
+          <div className="flex flex-wrap gap-2">
+            {SEUM_TEMPLATE_TABS.map((tab) => {
+              const active = tab.id === activeTemplateId;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTemplateId(tab.id);
+                    setTemplateCopied(false);
+                  }}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#2563EB] text-white border-[#2563EB] shadow-xs"
+                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                      active ? "bg-white/20 text-white" : "bg-white text-slate-500 border border-slate-200"
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3종 입력 필드 */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="block">
+              <span className="block text-[11px] font-bold text-slate-700 mb-1">공사명 / 대지위치</span>
+              <input
+                type="text"
+                value={projectNameInput}
+                onChange={(e) => setProjectNameInput(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 text-xs sm:text-sm outline-hidden bg-white"
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[11px] font-bold text-slate-700 mb-1">보완 마감일</span>
+              <input
+                type="text"
+                value={dueDateInput}
+                onChange={(e) => setDueDateInput(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 text-xs sm:text-sm outline-hidden bg-white"
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[11px] font-bold text-slate-700 mb-1">사무소 / 담당자명</span>
+              <input
+                type="text"
+                value={officeManagerInput}
+                onChange={(e) => setOfficeManagerInput(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 text-xs sm:text-sm outline-hidden bg-white"
+              />
+            </label>
+          </div>
+
+          {/* 실시간 미리보기 + 복사 버튼 */}
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
+            <pre className="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap font-sans leading-relaxed">
+              {generatedTemplateText}
+            </pre>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+              {activeTemplateId === "client_notice" ? (
+                <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={includeSeumAttribution}
+                    onChange={(e) => setIncludeSeumAttribution(e.target.checked)}
+                    className="rounded border-slate-300 text-[#2563EB] cursor-pointer"
+                  />
+                  <span>하단에 세움노트 안내 1줄 포함</span>
+                </label>
+              ) : (
+                <span className="text-[11px] text-slate-500">
+                  ※ 허가관청 제출·회신용 문구에는 외부 홍보 문구가 포함되지 않습니다.
+                </span>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyTemplate}
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    templateCopied
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-900 hover:bg-slate-800 text-white"
+                  }`}
+                >
+                  {templateCopied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                  <span>{templateCopied ? "문구 복사 완료!" : "문구 복사하기"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* 아티클 선택 카드 그리드 */}
