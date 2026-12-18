@@ -6,12 +6,14 @@ interface FooterProps {
   onOpenWaitlist: () => void;
   onOpenGuideModal?: () => void;
   onOpenShareModal?: () => void;
+  onOpenContact?: () => void;
 }
 
 export function Footer({
   onOpenWaitlist,
   onOpenGuideModal,
   onOpenShareModal,
+  onOpenContact,
 }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -163,8 +165,20 @@ export function Footer({
             <div className="space-y-2 text-xs font-medium text-slate-500">
               <p className="flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-slate-400" />
-                <span>support@seumnote.kr</span>
+                <a href="mailto:lanvall2@gmail.com" className="hover:text-blue-600 underline">
+                  lanvall2@gmail.com
+                </a>
               </p>
+              {onOpenContact && (
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-bold transition-colors cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>온라인 문의하기</span>
+                </button>
+              )}
               <p>운영시간: 평일 09:30 ~ 18:30 (주말/공휴일 휴무)</p>
               <p className="text-[11px] text-slate-400">
                 건축사협회 및 설계사무소 단체 도입 상담 문의 환영
@@ -180,7 +194,7 @@ export function Footer({
               <strong className="text-slate-800 font-bold">서비스 운영사: 트리니티 (Trinity)</strong> | 대표자: 김성우 | 사업자등록번호: 412-11-52425
             </p>
             <p>
-              사업장 소재지: 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라) | 업태/종목: 도매 및 소매업 / 전자상거래 소매업 | 문의: support@seumnote.kr
+              사업장 소재지: 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라) | 업태/종목: 도매 및 소매업 / 전자상거래 소매업 | 문의: lanvall2@gmail.com
             </p>
             <p className="text-slate-400 text-[10px]">
               © {new Date().getFullYear()} 트리니티 (SeumNote). All rights reserved. 국세청 홈택스 전자세금계산서 100% 정식 발행

@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { FileCheck2, Menu, X, ArrowRight, ShieldCheck, Share2, HelpCircle } from "lucide-react";
+import { FileCheck2, Menu, X, ArrowRight, ShieldCheck, Share2, HelpCircle, Mail } from "lucide-react";
 
 interface NavbarProps {
   onOpenWaitlist: () => void;
   onOpenAdmin: () => void;
   onOpenGuideModal?: () => void;
   onOpenShareModal?: () => void;
+  onOpenContact?: () => void;
 }
 
 export function Navbar({
@@ -13,6 +14,7 @@ export function Navbar({
   onOpenAdmin,
   onOpenGuideModal,
   onOpenShareModal,
+  onOpenContact,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -66,6 +68,18 @@ export function Navbar({
             >
               <HelpCircle className="w-3.5 h-3.5 text-blue-600" />
               <span>가이드·FAQ</span>
+            </button>
+          )}
+
+          {onOpenContact && (
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              title="담당자 문의하기 (lanvall2@gmail.com)"
+            >
+              <Mail className="w-3.5 h-3.5 text-emerald-600" />
+              <span>문의하기</span>
             </button>
           )}
 
@@ -148,6 +162,19 @@ export function Navbar({
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>동료에게 세움노트 공유</span>
+              </button>
+            )}
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenContact();
+                }}
+                className="w-full text-center py-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>문의하기 (lanvall2@gmail.com)</span>
               </button>
             )}
             <button

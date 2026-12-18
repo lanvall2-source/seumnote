@@ -28,6 +28,9 @@ const SnsShareModal = lazy(() =>
 const PaymentCheckoutModal = lazy(() =>
   import("@/components/PaymentCheckoutModal").then((m) => ({ default: m.PaymentCheckoutModal }))
 );
+const ContactInquiryModal = lazy(() =>
+  import("@/components/ContactInquiryModal").then((m) => ({ default: m.ContactInquiryModal }))
+);
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -35,6 +38,7 @@ export function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   // URL 경로(/features, /workflow, /pricing, /faq, /guide, /guide/:slug) 자동 스크롤 & SEO 메타 연동
   useEffect(() => {
@@ -81,6 +85,12 @@ export function App() {
   const handleOpenShare = () => setShareOpen(true);
   const handleCloseShare = () => setShareOpen(false);
 
+  const handleOpenContact = () => {
+    trackEvent("contact_modal_open");
+    setContactOpen(true);
+  };
+  const handleCloseContact = () => setContactOpen(false);
+
   const handleScrollToDemo = () => {
     const demoElement = document.getElementById("demo");
     if (demoElement) {
@@ -96,6 +106,7 @@ export function App() {
         onOpenAdmin={handleOpenAdmin}
         onOpenGuideModal={handleOpenGuide}
         onOpenShareModal={handleOpenShare}
+        onOpenContact={handleOpenContact}
       />
 
       {/* 메인 랜딩 콘텐츠 */}
@@ -130,6 +141,7 @@ export function App() {
         onOpenWaitlist={handleOpenWaitlist}
         onOpenGuideModal={handleOpenGuide}
         onOpenShareModal={handleOpenShare}
+        onOpenContact={handleOpenContact}
       />
 
       {/* 14일 무료 체험 신청 모달 */}
@@ -180,6 +192,16 @@ export function App() {
           <SnsShareModal
             isOpen={shareOpen}
             onClose={handleCloseShare}
+          />
+        </Suspense>
+      )}
+
+      {/* 문의하기 모달 */}
+      {contactOpen && (
+        <Suspense fallback={null}>
+          <ContactInquiryModal
+            isOpen={contactOpen}
+            onClose={handleCloseContact}
           />
         </Suspense>
       )}
