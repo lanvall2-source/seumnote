@@ -1,5 +1,6 @@
 import React from "react";
 import { FileCheck2, ShieldCheck, Mail, ArrowUp, Share2, HelpCircle, ExternalLink } from "lucide-react";
+import { trackEvent } from "@/lib/ga4";
 
 interface FooterProps {
   onOpenWaitlist: () => void;
@@ -106,34 +107,49 @@ export function Footer({
             <ul className="space-y-2 text-xs font-medium text-slate-500">
               <li>
                 <a
-                  href="https://construction-manager-ochre.vercel.app/"
+                  href="https://construction-manager-ochre.vercel.app/report"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "construction_manager_report" })}
                   className="hover:text-blue-600 flex items-center gap-1 transition-colors"
                 >
-                  <span>현장노트 (공정표·감리일보)</span>
+                  <span>현장노트 (작업일보·공정표)</span>
                   <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://techplan-hazel.vercel.app/"
+                  href="https://construction-manager-ochre.vercel.app/photo"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "construction_manager_photo" })}
                   className="hover:text-blue-600 flex items-center gap-1 transition-colors"
                 >
-                  <span>테크플랜 (소방감리 완공검사)</span>
+                  <span>현장노트 사진대지·TBM (/photo)</span>
                   <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://gongsu-note-326s.vercel.app/"
+                  href="https://techplan.kr/calculator"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "techplan_calculator" })}
                   className="hover:text-blue-600 flex items-center gap-1 transition-colors"
                 >
-                  <span>공수노트 (노무·출역 간이정산)</span>
+                  <span>테크플랜 (소방감리 배치 계산기)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://gongsu-note-326s.vercel.app/settlement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "gongsu_note_settlement" })}
+                  className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+                >
+                  <span>공수노트 (2026 4대보험·노무정산)</span>
                   <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               </li>

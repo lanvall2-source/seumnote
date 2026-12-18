@@ -11,7 +11,7 @@ import {
 import { SEUM_SEO_ARTICLES } from "@/data/seoArticles";
 import { trackEvent, trackPageView } from "@/lib/ga4";
 
-type SeumTemplateId = "extension" | "client_notice" | "response_summary";
+type SeumTemplateId = "extension" | "client_notice" | "response_summary" | "completion_check";
 
 const SEUM_TEMPLATE_TABS: Array<{
   id: SeumTemplateId;
@@ -21,6 +21,7 @@ const SEUM_TEMPLATE_TABS: Array<{
   { id: "extension", label: "보완기간 연장 신청 사유서", badge: "세움터 민원" },
   { id: "client_notice", label: "건축주 보완서류 요청 안내", badge: "카톡·문자" },
   { id: "response_summary", label: "보완 조치결과 회신 요약표", badge: "허가권자 회신" },
+  { id: "completion_check", label: "사용승인(준공) 서류 체크리스트", badge: "건축법 22조" },
 ];
 
 interface KnowledgeHubSectionProps {
@@ -86,6 +87,30 @@ export const KnowledgeHubSection: React.FC<KnowledgeHubSectionProps> = ({
       ];
       if (includeSeumAttribution) {
         lines.push(`※ 인허가 보완 추적·제출 관리: 세움노트 (https://seumnote.vercel.app/guide)`);
+      }
+      return lines.join("\n");
+    }
+
+    if (activeTemplateId === "completion_check") {
+      const lines = [
+        `[${project} 세움터 사용승인(준공) 사전 체크리스트]`,
+        `• 목표 접수일: ${due} (건축법 제22조 7일 이내 검사 기준) | 담당: ${manager}`,
+        ``,
+        `[1. 5대 필수 준비 서류]`,
+        `□ 사용승인신청서 & 감리완료보고서(공사감리자 날인·전자서명)`,
+        `□ 공사완료도서 및 배치·평면·단면 현황도(경미한 설계변경 일괄신고 일치 확인)`,
+        `□ 타법 준공필증(소방 완공/감리결과, 정보통신 사용전검사, 승강기, 오수·배수설비 등)`,
+        `□ 품질·안전 및 폐기물 증빙(에너지절약 이행확인, 단열/내화 시험성적서, 올바로 인계서)`,
+        `□ 현황측량 성과도(해당 시) 및 착공 후 변경 정산 내역`,
+        ``,
+        `[2. 업무대행(특검) 현장조사 빈출 보완 4항목]`,
+        `□ 주차장 구획선 폭·카스토퍼·시선유도등 설치 상태`,
+        `□ 조경 식재 수량·규격·지주대 및 관수 처리`,
+        `□ 계단 난간 높이·살 간격 및 미끄럼방지(논슬립) 시공`,
+        `□ 방화문 도어클로저·차연·인정라벨 훼손/누락 여부`,
+      ];
+      if (includeSeumAttribution) {
+        lines.push(`※ 인허가·준공 실무 체크리스트: 세움노트 (https://seumnote.vercel.app/guide)`);
       }
       return lines.join("\n");
     }
