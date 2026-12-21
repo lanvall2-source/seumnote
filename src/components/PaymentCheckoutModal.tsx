@@ -13,6 +13,7 @@ import {
   Check,
   Sparkles,
 } from "lucide-react";
+import { openSeumNoteQuotePrintWindow } from "../lib/quotePrint";
 
 interface PaymentCheckoutModalProps {
   isOpen: boolean;
@@ -471,14 +472,33 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-50 cursor-pointer"
-                >
-                  <span>전자세금계산서 청구 및 즉시 이용 시작</span>
-                  <ArrowRight className="size-4" />
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="submit"
+                    disabled={isProcessing}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 shadow-md transition disabled:opacity-50 cursor-pointer"
+                  >
+                    <span>전자세금계산서 청구 및 즉시 이용 시작</span>
+                    <ArrowRight className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSeumNoteQuotePrintWindow({
+                        planName: "Pro 플랜",
+                        billingCycle,
+                        supplyAmount,
+                        vatAmount,
+                        totalAmount,
+                        customerCompany: companyName.trim() || undefined,
+                      })
+                    }
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  >
+                    <Printer className="size-3.5 text-slate-500" />
+                    <span>품의용 공식 견적서 A4 출력 / PDF 저장</span>
+                  </button>
+                </div>
               </form>
             )}
 
