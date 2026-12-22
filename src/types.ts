@@ -20,14 +20,19 @@ export interface WaitlistSubmission {
 
 export type PermitStage = "all" | "permit" | "construction" | "completion";
 
+export type DisciplineType = "건축" | "구조" | "토목" | "소방" | "에너지" | "설비";
+
 export interface SupplementCheckItem {
-  discipline: "건축" | "구조" | "토목" | "소방" | "에너지" | "설비";
+  id?: string;
+  discipline: DisciplineType;
   title: string;
   targetRole: string;
   format: string;
   status: "completed" | "reviewing" | "pending";
   fileName?: string;
   version?: string;
+  actionNote?: string;
+  updatedAt?: string;
 }
 
 export interface ProjectDemoItem {
@@ -35,6 +40,8 @@ export interface ProjectDemoItem {
   title: string;
   client?: string; // 건축주
   department: string; // 예: 건축과, 소방서, 구조검토
+  docNumber?: string; // 공문번호
+  architectOffice?: string; // 설계사무소명
   stage: "permit" | "construction" | "completion";
   stageLabel: string;
   dueDate: string;
