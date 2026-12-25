@@ -155,6 +155,18 @@ export function Footer({
                   <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://checkreport.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "checkreport" })}
+                  className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+                >
+                  <span>체크리포트 (공사 작업일보·A4 사진대지)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
             </ul>
           </div>
 
